@@ -1,0 +1,21 @@
+name: Unpack update
+on:
+  push:
+    paths: [.github/workflows/update.yml]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          base64 -d u.b64 > /tmp/u.xz
+          echo "f6169f6f88083f37a37e70b8106043d48ef32e532b5b96c84557fc1e5b7e77fe  /tmp/u.xz" | sha256sum -c
+          xz -dc /tmp/u.xz | git apply --unidiff-zero
+          rm u.b64
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add The Udyarth Post"
+          git push
