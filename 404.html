@@ -17,9 +17,5 @@ a:hover{background:#A92512}a:focus-visible{outline:3px solid #F2A51E;outline-off
 </head>
 <body>
 <main><div><h1>Return to sender</h1><p>There is no page at this address. It may have moved, or the link has a typing mistake.</p><a id="home" href="/">Go to the home page</a></div></main>
-<script>
-// on username.github.io/repository/ the home page is one folder down
-if (location.hostname.endsWith(".github.io")) { const p = location.pathname.split("/")[1]; if (p && !p.includes(".")) document.getElementById("home").href = "/" + p + "/"; }
-</script>
 </body>
 </html>
