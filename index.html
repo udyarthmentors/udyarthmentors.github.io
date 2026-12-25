@@ -29,6 +29,7 @@
     <a class="brand" href="index.html">Udyarth Mentors</a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Main">
+      <a href="#news">News</a>
       <a href="#tracks">Mentorship</a>
       <a href="#courses">Courses</a>
       <a href="japan.html">Japan</a>
@@ -136,6 +137,34 @@
         </div>
         <p class="note">One funded route for each place, checked on official pages on 25 December 2026. There are many more. Rules and dates change, so read the official page before you apply.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section news" id="news">
+    <div class="wrap">
+      <div class="mast"><h2>The Udyarth Post</h2>
+        <p><span>Internships and funded calls in engineering and life science</span><span id="checked"></span></p></div>
+      <div class="sheet2">
+        <aside class="sideline" aria-labelledby="next-h"><h3 id="next-h">Next to close</h3><ol id="next"></ol></aside>
+        <div>
+          <div class="filters">
+            <fieldset data-news="show"><legend>Show</legend>
+              <button type="button" data-v="open" aria-pressed="true">Open now</button>
+              <button type="button" data-v="soon" aria-pressed="false">Opening soon</button>
+              <button type="button" data-v="old" aria-pressed="false">Archive</button>
+            </fieldset>
+            <fieldset data-news="field"><legend>Field</legend>
+              <button type="button" data-v="all" aria-pressed="true">All</button>
+              <button type="button" data-v="engineering" aria-pressed="false">Engineering</button>
+              <button type="button" data-v="life" aria-pressed="false">Life science</button>
+            </fieldset>
+          </div>
+          <p class="count" id="news-count" role="status"></p>
+          <div class="stories" id="stories"><noscript><p>Turn on JavaScript to read the news.</p></noscript></div>
+          <button class="btn plain" id="more" type="button" hidden>Show more</button>
+        </div>
+      </div>
+      <p class="note">We link only to official pages. A call moves to the archive by itself when it closes. Rules can change, so read the official page before you apply.</p>
     </div>
   </section>
 

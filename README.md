@@ -9,6 +9,7 @@ A plain HTML site for GitHub Pages. There is nothing to install or build.
 | `404.html` | Shown when a page is not found |
 | `assets/style.css` | Colours, fonts and layout for both pages |
 | `assets/site.js` | Menu, stamps, filters and the question form |
+| `assets/news.json` | The calls shown in The Udyarth Post on the home page |
 | `assets/img/` | Pictures. The four `villain-` pictures were made with AI |
 
 ## Connect the form, email and Instagram
@@ -22,6 +23,18 @@ instagram: ""
 ```
 
 Until you add a form ID or an email, the form tells visitors that their question was not sent.
+
+## Add a call to the news
+
+Open `assets/news.json` and copy one item. Change every line:
+
+- `id`: short, new and without spaces
+- `field`: `engineering`, `life` or both
+- `closes`: date, time and time zone, for example `2027-01-21T23:59:00+01:00`. Use `null` and a `when` text if there is no closing date
+- `opens`: only for a call that has not opened yet
+- `url`: the official page, never another website's copy
+
+Then change `checked` at the top to today's date. Closed calls move to the archive by themselves.
 
 ## Before you share the link
 

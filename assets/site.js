@@ -40,14 +40,14 @@ $$(".states button").forEach(b => b.addEventListener("click", () => {
 
 // course filters
 const items = $$(".item"), pick = { goal: "all", kind: "all" };
-if ($(".filters")) {
+if ($("#courses .filters")) {
   const filter = () => {
     let n = 0;
     items.forEach(i => { const ok = (pick.goal === "all" || i.dataset.goal.split(" ").includes(pick.goal)) && (pick.kind === "all" || i.dataset.kind === pick.kind); i.hidden = !ok; n += ok; });
     $(".none").hidden = n > 0;
-    $(".count").textContent = n === items.length ? `Showing all ${n}` : `Showing ${n} of ${items.length}`;
+    $("#courses .count").textContent = n === items.length ? `Showing all ${n}` : `Showing ${n} of ${items.length}`;
   };
-  $$(".filters fieldset").forEach(f => f.addEventListener("click", e => {
+  $$("#courses .filters fieldset").forEach(f => f.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     pick[f.dataset.group] = b.dataset.v;
     $$("button", f).forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -55,6 +55,57 @@ if ($(".filters")) {
   }));
   filter();
 }
+
+// news: assets/news.json holds the calls. Closed calls go to the archive by themselves.
+const stories = $("#stories");
+if (stories) (async () => {
+  const now = Date.now(), day = 864e5, el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+  const link = (text, href) => { const a = el("a", "", text); a.href = href; return a; };
+  const long = d => { const [y, m, q] = d.slice(0, 10).split("-"); return `${+q} ${["January","February","March","April","May","June","July","August","September","October","November","December"][m - 1]} ${y}`; };
+  let data;
+  try { const r = await fetch("assets/news.json", { cache: "no-cache" }); if (!r.ok) throw 0; data = await r.json(); }
+  catch { stories.replaceChildren(el("p", "", "The news did not load. Check your connection and open the page again.")); return; }
+  const state = i => i.state || (i.closes && Date.parse(i.closes) < now) ? "old" : i.opens && Date.parse(i.opens) > now ? "soon" : "open";
+  const end = i => i.closes ? Date.parse(i.closes) : Infinity;
+  const all = data.items.filter(i => /^https:/.test(i.url)).map(i => ({ ...i, is: state(i) }));
+  $("#checked").textContent = "Last checked " + long(data.checked);
+
+  const left = i => { const n = Math.floor((end(i) - now) / day); return n < 1 ? "Closes in less than a day" : n === 1 ? "1 day left" : n + " days left"; };
+  $("#next").replaceChildren(...all.filter(i => i.is === "open" && i.closes).sort((a, b) => end(a) - end(b)).slice(0, 5).map(i => {
+    const li = el("li"), t = el("time", "", long(i.closes).replace(/ \d{4}$/, "")); t.dateTime = i.closes;
+    const a = link(i.title, "#" + i.id); a.dataset.story = "";
+    li.append(t, a, el("span", "", left(i))); return li;
+  }));
+
+  const show = { show: "open", field: "all" }, few = innerWidth < 700 ? 4 : 6, more = $("#more");
+  let full = false;
+  const draw = () => {
+    const list = all.filter(i => i.is === show.show && (show.field === "all" || i.field.includes(show.field)))
+      .sort((a, b) => show.show === "old" ? (b.closes ? end(b) : 0) - (a.closes ? end(a) : 0) : show.show === "soon" ? Date.parse(a.opens) - Date.parse(b.opens) : end(a) - end(b));
+    $("#news-count").textContent = list.length === 1 ? "1 call" : list.length + " calls";
+    more.hidden = full || list.length <= few;
+    more.textContent = `Show all ${list.length} calls`;
+    stories.replaceChildren(...(full ? list : list.slice(0, few)).map(i => {
+      const s = el("article", "story " + i.is); s.id = i.id;
+      const when = i.when ? i.when : (i.is === "old" ? "Closed on " : "Closes ") + long(i.closes) + (i.time && i.is !== "old" ? ", " + i.time : "");
+      const go = el("p", "go"), ask = link("Ask us about this", "#ask");
+      ask.dataset.country = i.country; ask.dataset.note = i.title;
+      go.append(link("Official page", i.url), ask);
+      s.append(el("h3", "", i.title), el("p", "place", `${i.kind}, ${i.place}`), el("p", "when", when), el("p", "", i.text), go);
+      return s;
+    }));
+    if (!list.length) stories.append(el("p", "", "Nothing here at the moment. Try another field."));
+  };
+  const press = (group, v, all) => { full = !!all; show[group] = v; $$(`[data-news=${group}] button`).forEach(x => x.setAttribute("aria-pressed", x.dataset.v === v)); draw(); };
+  $$("[data-news]").forEach(f => f.addEventListener("click", e => { const b = e.target.closest("button"); if (b) press(f.dataset.news, b.dataset.v); }));
+  // a link to one call opens the right list first
+  const reveal = id => { const i = all.find(x => x.id === id); if (!i) return; press("field", "all"); press("show", i.is, true); document.getElementById(id).scrollIntoView(); };
+  document.addEventListener("click", e => { const a = e.target.closest("[data-story]"); if (a) press("field", "all"), press("show", "open", true); });
+  more.addEventListener("click", () => { full = true; draw(); stories.children[few].querySelector("a").focus({ preventScroll: true }); });
+  draw();
+  if (location.hash.length > 1) reveal(decodeURIComponent(location.hash.slice(1)));
+  if (location.hash === "#news") $("#news").scrollIntoView();
+})();
 
 const form = $("#form");
 if (form) {
@@ -64,6 +115,7 @@ if (form) {
     const a = e.target.closest("[data-ask],[data-country]"); if (!a) return;
     if (a.dataset.ask) choose(form.elements.interest, a.dataset.ask);
     if (a.dataset.country) choose(form.elements.country, a.dataset.country);
+    if (a.dataset.note && !form.elements.message.value) form.elements.message.value = "I would like to ask about: " + a.dataset.note + "\n";
     setTimeout(() => form.elements.name.focus({ preventScroll: true }), 500);
   });
 
