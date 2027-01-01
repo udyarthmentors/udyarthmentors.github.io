@@ -1,7 +1,7 @@
 /* ---------- Change these three lines ---------- */
 const SETTINGS = {
   formId: "YOUR_FORM_ID",   // the code at the end of your Formspree address, for example "xyzabcde"
-  email: "",                // for example "hello@example.com"
+  email: "udayarthmentors@gmail.com",
   instagram: ""             // your Instagram name without @
 };
 /* ---------------------------------------------- */
@@ -54,6 +54,13 @@ if ($("#courses .filters")) {
     filter();
   }));
   filter();
+}
+
+// links from the modules can choose the topic and start the message
+const ask = new URLSearchParams(location.search);
+if ($("#form") && ask.has("topic")) {
+  const s = $("#f-interest"), t = ask.get("topic"); if ([...s.options].some(o => o.value === t)) s.value = t;
+  if (ask.has("note") && !$("#f-message").value) $("#f-message").value = ask.get("note").slice(0, 300);
 }
 
 // news: assets/news.json holds the calls. Closed calls go to the archive by themselves.
@@ -128,9 +135,17 @@ if (form) {
     const data = new FormData(form);
     if (SETTINGS.formId === "YOUR_FORM_ID") {
       if (SETTINGS.email) {
-        const body = [...data].filter(([k, v]) => v && k !== "_gotcha").map(([k, v]) => k + ": " + v).join("\n");
-        location.href = "mailto:" + SETTINGS.email + "?subject=" + encodeURIComponent("Question: " + data.get("interest")) + "&body=" + encodeURIComponent(body);
-        say("Your email app should open with the message ready. Press send there.");
+        // no form service yet: the visitor sends the message from their own email
+        const names = { message: "", name: "Name", email: "Email", level: "Where I am now", goal: "What I want next", country: "Where I want to go", field: "Research field", interest: "I am asking about" };
+        const body = Object.entries(names).filter(([k]) => data.get(k)).map(([k, t]) => (t ? t + ": " : "") + data.get(k) + (t ? "" : "\n")).join("\n");
+        const sub = encodeURIComponent("Question: " + data.get("interest")), txt = encodeURIComponent(body), to = encodeURIComponent(SETTINGS.email);
+        say("One more step. Your message is ready. Send it from your own email to " + SETTINGS.email + ":");
+        const row = document.createElement("span"); row.className = "ways";
+        const way = (text, href, plain) => { const a = document.createElement(href ? "a" : "button"); a.className = "btn small" + (plain ? " plain" : ""); a.textContent = text; if (href) a.href = href; else a.type = "button"; row.append(a); return a; };
+        const gm = way("Open in Gmail", "https://mail.google.com/mail/?view=cm&fs=1&to=" + to + "&su=" + sub + "&body=" + txt); gm.target = "_blank"; gm.rel = "noopener noreferrer";
+        way("Open in my email app", "mailto:" + SETTINGS.email + "?subject=" + sub + "&body=" + txt, true);
+        const cp = way("Copy the message", "", true); cp.addEventListener("click", async () => { try { await navigator.clipboard.writeText("To: " + SETTINGS.email + "\n\n" + body); cp.textContent = "Copied"; } catch { cp.textContent = "Could not copy"; } });
+        status.append(row); gm.focus();
       } else say("Your question was not sent, because this form is not connected yet. Please come back soon.", true);
       return;
     }

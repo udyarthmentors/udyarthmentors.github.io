@@ -100,3 +100,9 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+----
+roman.woff2, roman-bold.woff2, roman-italic.woff2 and roman-caps.woff2 are smaller copies of the Latin Modern fonts
+(lmroman10-regular, lmroman10-bold, lmroman10-italic, lmromancaps10-regular) by B. Jackowski and J. M. Nowacki,
+used under the GUST Font License: http://www.gust.org.pl/fonts/licenses/GUST-FONT-LICENSE.txt

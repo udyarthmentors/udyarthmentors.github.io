@@ -1,0 +1,23 @@
+{
+  "name": "Futari Nihongo",
+  "short_name": "Futari",
+  "description": "हिंदी से जापानी: N5 और N4, चित्र, आवाज़, मॉक टेस्ट और मंगा के साथ",
+  "lang": "hi",
+  "id": "./",
+  "start_url": "./#today",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#00757d",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "आज का अभ्यास", "url": "./#today" },
+    { "name": "अभ्यास", "url": "./#practice" },
+    { "name": "टेस्ट", "url": "./#tests" }
+  ]
+}
