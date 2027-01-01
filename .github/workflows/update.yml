@@ -14,7 +14,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          echo "33a4b94e58b60ff9b200c0571d520721a3d6377bd116af589160362441aca24b  udyarth-modules.zip" | sha256sum -c
+          echo "9efea7c69030a51a78eeb175fb4387d23f81ad4a7a601bf56abe0acba29e1010  udyarth-modules.zip" | sha256sum -c
           unzip -qo udyarth-modules.zip
           rm udyarth-modules.zip
           git config user.name "github-actions[bot]"
